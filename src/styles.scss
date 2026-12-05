@@ -1,1 +1,4 @@
-/* You can add global styles to this file, and also import other style files */
+// הקובץ הראשי של העיצוב. Angular טוען אותו לכל האתר.
+// הסדר חשוב: קודם המשתנים, אחר כך הבסיס שמשתמש בהם.
+@use 'styles/tokens';
+@use 'styles/base';
