@@ -6,4 +6,5 @@ export interface Order {
   items: Inventory;  //המוצרים המבוקשים
   coins: number;     //שכר במטבעות
   xp: number;        //נקודות נסיון
+  fresh?: boolean;  //הזמנה חדשה שטרם נצפתה.
 }
