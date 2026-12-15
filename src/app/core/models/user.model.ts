@@ -1,22 +1,20 @@
 export interface User {
-  id: number;  //מזהה בDB
-  name: string;  
-  email: string; 
+  id: string;   // המזהה מ-MongoDB, למשל '65a1f...'
+  name: string;
+  email: string;
 }
 
-/** מה שולחים לשרת בכניסה */
+export interface AuthResponse {
+  token: string; // JWT, תקף 7 ימים
+  user: User;
+}
+
 export interface LoginRequest {
   email: string;
   password: string;
 }
 
-/** מה שולחים לשרת בהרשמה */
 export interface RegisterRequest extends LoginRequest {
   name: string;
 }
 
-// מה שהשרת מחזיר אחרי הרשמה או כניסה מוצלחת.
-export interface AuthResponse {
-  token: string;
-  user: User;
-}

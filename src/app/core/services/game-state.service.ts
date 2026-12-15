@@ -1,20 +1,22 @@
 import { Injectable, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Subject, catchError, concatMap, debounceTime, EMPTY } from 'rxjs';
 import { OrdersService } from './orders.service';
 import { ProductionService } from './production.service';
 import { FieldService } from './field.service';
 import { InventoryService } from './inventory.service';
-import { GameClockService } from './game-clock.service';
+import { ToastService } from './toast.service';
+import { ApiService } from './api.service';
+import { AuthService } from './auth.service';
 import { GameState, Stats } from '../models/game-state.model';
-import { CropId } from '../models/crop.model';
-import { BuildingId } from '../models/building.model';
-import initialVillage from '../../../assets/data/initial-village.json';
 
 /** שמות המונים בסטטיסטיקה: כל השדות של Stats חוץ מ-revenueByDay */
 type StatCounter = Exclude<keyof Stats, 'revenueByDay'>;
 
 /**
  * מאחד את המצב של כל ה-Services ל-GameState אחד (snapshot),
- * ומחלק GameState שמור בחזרה לכל ה-Services (load).
+ * ומחלק GameState בחזרה לכל ה-Services (load).
+ * טוען את הכפר מהשרת (start) ושומר אליו (save).
  * מחזיק גם את הסטטיסטיקה, ואת שדות הטיימר של ההזמנות עד שלב 8.
  */
 @Injectable({ providedIn: 'root' })
@@ -24,7 +26,12 @@ export class GameStateService {
   private readonly products = inject(ProductionService);
   private readonly field = inject(FieldService);
   private readonly inventory = inject(InventoryService);
-  private readonly clock = inject(GameClockService);
+  private readonly toast = inject(ToastService);
+  private readonly api = inject(ApiService);
+  private readonly auth = inject(AuthService);
+
+  /** כמה זמן לחכות אחרי הפעולה האחרונה לפני שמירה */
+  private readonly SAVE_DELAY_MS = 2000;
 
   /* ---------- סטטיסטיקה ---------- */
   private readonly _stats = signal<Stats>({
@@ -32,10 +39,39 @@ export class GameStateService {
   });
   readonly stats = this._stats.asReadonly();
 
+  /* ---------- טעינה ---------- */
+  /** האם הכפר נטען מהשרת. עד אז המסך יכול להציג "טוען..." */
+  private readonly _loaded = signal(false);
+  readonly loaded = this._loaded.asReadonly();
+
+  /** הגרסה שנטענה מהשרת. נשלחת בכל שמירה, כדי לזהות שמירה מגרסה ישנה */
+  private version = 0;
+
+  /** של איזו משתמשת הכפר שנטען. כך לא שומרים כפר של משתמשת אחת אצל אחרת */
+  private loadedFor: string | null = null;
+
+  /** האם יש שינויים שעוד לא נשמרו */
+  private dirty = false;
+
   /* ---------- טיימר ההזמנות: נשמר כמו שהוא עד שלב 8 ---------- */
   private nextOrderAt: number | null = null;
   private ordersPaused = false;
   private pausedLeftMs = 0;
+
+  /* ---------- שמירה: לכל היותר פעם ב-2 שניות ---------- */
+  private readonly saveRequests = new Subject<void>();
+
+  constructor() {
+    this.saveRequests
+      .pipe(
+        debounceTime(this.SAVE_DELAY_MS),           // מחכים שיעברו 2 שניות בלי פעולה
+        concatMap(() => this.sendSave())            // שמירה אחת בכל פעם, לפי הסדר
+      )
+      .subscribe();
+
+    // רגע לפני סגירת הדף: שומרים מה שנשאר
+    window.addEventListener('pagehide', () => this.saveOnClose());
+  }
 
   /* ---------- שמירה וטעינה ---------- */
 
@@ -58,7 +94,7 @@ export class GameStateService {
 
   /** מחלק את המצב השמור: כל Service מקבל את החלק שלו */
   load(state: GameState): void {
-    this.inventory.load(state);          // לוקח רק coins, level, xp, inventory (בזכות Pick)
+    this.inventory.load(state);
     this.field.load(state.plots);
     this.products.load(state.jobs);
     this.orders.load(state.orders);
@@ -68,43 +104,26 @@ export class GameStateService {
     this.pausedLeftMs = state.pausedLeftMs;
   }
 
-  /**
-   * כפר חדש עם זמנים אמיתיים.
-   * ב-initial-village.json הזמנים יחסיים (-30000 = לפני 30 שניות),
-   * וכאן מוסיפים להם את השעה הנוכחית.
-   */
-  newVillage(): GameState {
-    const now = this.clock.now();
-    // עותק עמוק, כדי לא לשנות את ה-JSON המקורי
-    const state: GameState = structuredClone(initialVillage);
-
-    for (const crop of Object.keys(state.plots) as CropId[]) {
-      state.plots[crop] = state.plots[crop].map(sownAt => (sownAt === null ? null : sownAt + now));
-    }
-
-    for (const building of Object.keys(state.jobs) as BuildingId[]) {
-      state.jobs[building] = state.jobs[building].map(job => ({
-        ...job,
-        startedAt: job.startedAt + now,
-        finishesAt: job.finishesAt + now
-      }));
-    }
-
-    if (state.nextOrderAt !== null) {
-      state.nextOrderAt += now;
-    }
-
-    return state;
-  }
-
-  /** שומרת את הכפר. בשלב 10 תשלח את snapshot() לשרת (PUT /api/village) */
-  save(): void {
-    // שלב 10
-  }
-
-  /** מתחילה את המשחק: טוענת כפר חדש. בשלב 10 תבקש את הכפר מהשרת (GET /api/village) */
+  /** מתחילה את המשחק: טוענת את הכפר של המשתמשת המחוברת מהשרת */
   start(): void {
-    this.load(this.newVillage());
+    this._loaded.set(false);
+    this.api.getVillage().subscribe({
+      next: res => {
+        this.load(res.state);
+        this.version = res.version;
+        this.loadedFor = this.auth.user()?.id ?? null;
+        this.dirty = false;
+        this._loaded.set(true);
+      },
+      error: () => this.toast.show('לא הצלחנו לטעון את הכפר', 'error')
+    });
+  }
+
+  /** מבקשת שמירה. השמירה עצמה קורית 2 שניות אחרי הפעולה האחרונה */
+  save(): void {
+    if (!this._loaded()) return;
+    this.dirty = true;
+    this.saveRequests.next();
   }
 
   /* ---------- סטטיסטיקה ---------- */
@@ -116,10 +135,49 @@ export class GameStateService {
 
   /** מוסיף הכנסה ליום הנוכחי (מפתח בפורמט YYYY-MM-DD, לפי השעון המקומי) */
   addRevenue(coins: number): void {
-    const day = new Date(this.clock.now()).toLocaleDateString('en-CA');
+    const day = new Date().toLocaleDateString('en-CA');
     this._stats.update(stats => ({
       ...stats,
       revenueByDay: { ...stats.revenueByDay, [day]: (stats.revenueByDay[day] ?? 0) + coins }
     }));
+  }
+
+  /* ---------- עזר פנימי ---------- */
+
+  /** שולחת את הכפר לשרת. 409 (גרסה ישנה): טוענת מחדש את המצב העדכני */
+  private sendSave() {
+    // לא שומרים אם הכפר לא נטען, או אם בינתיים התחברה משתמשת אחרת
+    if (!this._loaded() || !this.dirty || this.loadedFor !== (this.auth.user()?.id ?? null)) {
+      return EMPTY;
+    }
+    this.dirty = false;
+    return this.api.saveVillage(this.snapshot(), this.version).pipe(
+      concatMap(res => {
+        this.version = res.version;
+        return EMPTY;
+      }),
+      catchError((err: HttpErrorResponse) => {
+        if (err.status === 409) {
+          this.toast.show('הכפר עודכן ממקום אחר. טוענים את המצב העדכני', 'error');
+          this.start();
+        } else if (err.status !== 401) {
+          this.dirty = true; // ננסה שוב בשמירה הבאה
+          this.toast.show('השמירה נכשלה. ננסה שוב', 'error');
+        }
+        return EMPTY;
+      })
+    );
+  }
+
+  /** שמירה אחרונה כשהדף נסגר. fetch עם keepalive ממשיך גם אחרי שהדף נסגר */
+  private saveOnClose(): void {
+    const token = this.auth.token();
+    if (!this.dirty || !this._loaded() || !token) return;
+    fetch('/api/village', {
+      method: 'PUT',
+      keepalive: true,
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ state: this.snapshot(), version: this.version })
+    });
   }
 }

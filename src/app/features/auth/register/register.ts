@@ -1,9 +1,15 @@
 import { Component } from '@angular/core';
+import { HasUnsavedChanges } from '../../../core/guards/unsaved-changes.guard';
 
 @Component({
-  imports: [],
   selector: 'app-register',
-  styleUrl: './register.scss',
+  imports: [],
   templateUrl: './register.html',
+  styleUrl: './register.scss'
 })
-export class Register {}
+export class Register implements HasUnsavedChanges {
+  /** האם יש בטופס פרטים שלא נשמרו. בשלב 4: האם התחילו למלא את הטופס */
+  hasUnsavedChanges(): boolean {
+    return false;
+  }
+}
