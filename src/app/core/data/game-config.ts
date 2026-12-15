@@ -128,3 +128,33 @@ export const ORDER_POOL: readonly ItemId[][] = [
   ['eggs', 'milk'], ['yogurt', 'bread'], ['popcorn', 'snack'], ['cheese', 'bread'],
   ['cornbread', 'yogurt'], ['corn', 'wheat']
 ];
+
+/* ---------- חוקי המשחק ---------- */
+/* כל המספרים של חוקי המשחק במקום אחד. משנים כאן, בלי לגעת בקוד */
+export const GAME_RULES = {
+  /* שדות */
+  sproutUntil: 0.35,            // עד 35% מזמן הגידול החלקה מוצגת כנבט
+  seedPacks: [5, 10],           // כפתורי קניית זרעים: 5+ ו-10+
+
+  /* ייצור */
+  maxJobsPerBuilding: 3,        // עד 3 עבודות בתור בכל מבנה
+
+  /* ניסיון ורמות */
+  xpPerHarvest: 1,              // נקודות ניסיון לקציר חלקה
+  xpPerCollect: 3,              // נקודות ניסיון לאיסוף עבודת ייצור
+  levelBaseXp: 40,              // מעבר רמה דורש: levelBaseXp + levelStepXp × רמה
+  levelStepXp: 35,
+  levelUpBonusCoins: 25,        // בונוס מטבעות בכל עליית רמה
+
+  /* הזמנות */
+  maxOrders: 4,                 // מקסימום הזמנות פתוחות בלוח
+  orderDelayMinutes: [3, 5, 7], // הזמן עד ההזמנה הבאה נבחר באקראי מתוך הרשימה
+  emptyBoardDelayMinutes: 1,    // כשהלוח ריק, ההזמנה הבאה מגיעה תוך דקה
+  orderCoinsMultiplier: 1.35,   // שכר = שווי המוצרים × 1.35
+  orderCoinsRoundTo: 5,         // השכר מעוגל לכפולה של 5
+  orderXpShare: 1 / 3,          // ניסיון = שליש מהשכר
+  orderMinXp: 5,                // ולפחות 5 נקודות
+  expensiveItemPrice: 35,       // מוצר שמחירו 35 ומעלה מבוקש בכמות 1 עד 2
+  expensiveMaxQty: 2,
+  regularMaxQty: 3              // שאר המוצרים: כמות 1 עד 3
+} as const;
