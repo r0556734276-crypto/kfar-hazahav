@@ -1,1 +1,31 @@
-<p>דף כניסה</p>
+<p>כניסה</p>
+<form [formGroup]="form" (ngSubmit)="submit()">
+    <label for="email">דואר אלקטרוני</label>
+    <input id="email" type="email" formControlName="email">
+    @if (form.controls.email.touched && form.controls.email.invalid) {
+    <p class="error">נא להזין כתובת דואר אלקטרוני תקינה</p>
+    }
+    <label for="password">סיסמה</label>
+    <div class="password-field">
+        <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password">
+        <button type="button" class="eye" (click)="showPassword.set(!showPassword())"
+            [attr.aria-label]="showPassword() ? 'הסתרת הסיסמה' : 'הצגת הסיסמה'">
+            <svg width="20" height="20">
+                <use [attr.href]="'assets/icons/sprite.svg#' + (showPassword() ? 'ui-eye-off' : 'ui-eye')"></use>
+            </svg>
+        </button>
+    </div>
+    @if (form.controls.password.touched && form.controls.password.invalid) {
+    <p class="error">הסיסמא חייבת להכיל לפחות 6 תווים</p>
+    }
+    <label>
+        <input type="checkbox" formControlName="remember">
+        זכור אותי
+    </label>
+
+    @if (serverError()) {
+    <p class="error">{{ serverError() }}</p>
+    }
+    <button type="submit" [disabled]="form.invalid || loading()">{{ loading() ?'נכנסים...' : 'כניסה' }}.</button>
+</form>
+<p>עוד אין לך חשבון? <a routerLink="/register">הרשמה</a></p
