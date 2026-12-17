@@ -18,17 +18,32 @@ export class ProductionService {
   });
   readonly jobs = this._jobs.asReadonly();
 
-  /** TODO 1: כמה עבודות מוכנות לאיסוף יש בכל מבנה */
   readonly readyJobs = computed(() => {
-    // דומה מאוד ל-ripeCount ב-FieldService
-  });
+  const now = this.clock.now();
+  const jobs = this._jobs();
+  const result = {} as Record<BuildingId, number>;
+  for (const b of BUILDING_IDS) {
+    result[b] = jobs[b].filter(job => job.finishesAt <= now).length;
+  }
+  return result;
+});
 
   /**
    * TODO 2: מוסיף עבודה לתור של מבנה.
    * מחזיר true אם הצליח, false אם התור מלא או שחסרים חומרי גלם.
    */
   make(building: BuildingId, recipeIndex: number): boolean {
-    return false; // זמני: להחליף בקוד האמיתי
+    const recipe = BUILDINGS[building].recipes[recipeIndex];
+    const queue = this._jobs()[building];
+    if (queue.length >= GAME_RULES.maxJobsPerBuilding) return false;
+    if (!this.inventory.remove(recipe.inputs)) return false;
+    const now = this.clock.now();
+    const lastJob = queue[queue.length - 1];
+    const startedAt = lastJob ? Math.max(now, lastJob.finishesAt) : now;
+    const finishesAt = startedAt + recipe.seconds * 1000;
+    const newJob: ProductionJob = { recipeIndex, startedAt, finishesAt, notified: false };
+    this._jobs.update(all => ({ ...all, [building]: [...all[building], newJob] }));
+    return true;
   }
 
   /**
@@ -36,9 +51,23 @@ export class ProductionService {
    * מוסיף את המוצרים למחסן ומוציא את העבודות מהתור.
    * מחזיר כמה עבודות נאספו (כל עבודה שווה 3 נקודות ניסיון).
    */
-  collect(building: BuildingId): number {
-    return 0; // זמני: להחליף בקוד האמיתי
+  /** אוסף את כל העבודות המוכנות: מוסיף את המוצרים למחסן ומוציא אותן מהתור */
+collect(building: BuildingId): number {
+  const now = this.clock.now();
+  const queue = this._jobs()[building];
+  const ready = queue.filter(job => job.finishesAt <= now);
+  if (ready.length === 0) return 0;
+  for (const job of ready) {
+    const recipe = BUILDINGS[building].recipes[job.recipeIndex];
+    this.inventory.add(recipe.output, recipe.amount);
   }
+  this._jobs.update(all => ({
+    ...all,
+    [building]: queue.filter(job => job.finishesAt > now)
+  }));
+  return ready.length;
+}
+
 
   load(jobs: Jobs): void {
     const copy = {} as Jobs;
