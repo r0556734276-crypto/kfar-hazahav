@@ -26,6 +26,8 @@ export class Login {
   serverError = signal<string | null>(null);
   showPassword = signal(false);
 
+  readonly artIcons = ['i-corn', 'i-milk', 'i-bread', 'i-snack'];
+
   submit(): void {
     if (this.form.invalid) {
       this.form.markAllAsTouched();
