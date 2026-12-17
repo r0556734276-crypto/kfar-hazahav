@@ -119,6 +119,13 @@ export class GameStateService {
     });
   }
 
+  /** טוענת את הכפר רק אם עוד לא נטען, או שנטען למשתמשת אחרת (אחרי יציאה וכניסה) */
+  ensureStarted(): void {
+    const userId = this.auth.user()?.id ?? null;
+    if (this._loaded() && this.loadedFor === userId) return;
+    this.start();
+  }
+
   /** מבקשת שמירה. השמירה עצמה קורית 2 שניות אחרי הפעולה האחרונה */
   save(): void {
     if (!this._loaded()) return;

@@ -1,0 +1,16 @@
+@if (info(); as p) {
+  <aside class="panel" [attr.aria-label]="p.title">
+    <header class="ph">
+      <div class="ph-ico">
+        <svg class="ic" aria-hidden="true"><use [attr.href]="iconHref(p.icon)" /></svg>
+      </div>
+      <h2>{{ p.title }}</h2>
+      <button type="button" class="x" (click)="close()" aria-label="סגירה">
+        <svg class="ic-sm" aria-hidden="true"><use [attr.href]="iconHref('i-close')" /></svg>
+      </button>
+    </header>
+
+    <!-- זמני: כאן ייכנסו הפאנלים האמיתיים בשלבים 6 עד 9 -->
+    <p class="soon">הפאנל של המקום הזה ייבנה בהמשך.</p>
+  </aside>
+}
