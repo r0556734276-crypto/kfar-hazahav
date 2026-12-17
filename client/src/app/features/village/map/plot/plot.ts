@@ -10,7 +10,7 @@ import { cropArt, soilArt } from '../art/plants';
  * כי בתוך SVG אי אפשר לשים תגית מומצאת כמו <app-plot>.
  * בגלל אותה סיבה, האלמנטים בתבנית כתובים עם svg: לפניהם.
  *
- * מקבלת מרכיב האב (@Input) את השדה, מספר החלקה, המיקום בשטח ושלב הגידול,
+ * מקבלת מבחוץ (Input) את השדה, מספר החלקה, המיקום בשטח ושלב הגידול,
  * ומציירת את האדמה ואת הצמחים לפי השלב.
  */
 @Component({
@@ -29,32 +29,26 @@ import { cropArt, soilArt } from '../art/plants';
 export class FieldPlot implements OnChanges {
   private readonly sanitizer = inject(DomSanitizer);
 
-  /* ---------- Inputs: ערכים שמגיעים מרכיב האב (IsoMap) ---------- */
-  /* required: true = האב חייב להעביר את הערך. ! = "הערך יגיע מבחוץ, אל תתלונן שהוא ריק" */
+  /* ---------- Inputs ---------- */
   @Input({ required: true }) crop!: CropId;
   @Input({ required: true }) index!: number;
   @Input({ required: true }) x!: number;
   @Input({ required: true }) y!: number;
   @Input() stage: PlotStage = 'empty';
 
-  /* ---------- הציור שמוצג בתבנית ---------- */
+  /* ---------- ציור ---------- */
   /*
    * הציור הוא מחרוזת SVG שאנחנו בנינו בעצמנו, ולכן בטוח להציג אותה.
    * bypassSecurityTrustHtml אומר לאנגולר לא לנקות אותה (בלי זה אנגולר מוחק תגיות SVG).
    */
-  protected soil: SafeHtml = '';
-  protected plants: SafeHtml = '';
+  soil: SafeHtml = '';
+  plants: SafeHtml = '';
 
-  /**
-   * אנגולר קורא לפונקציה הזו בכל פעם שאחד ה-Inputs משתנה.
-   * changes מספר מה השתנה, כך שמציירים מחדש רק את מה שצריך.
-   */
+  /** רץ כשמשתנה Input. האדמה תלויה רק במיקום, והצמחים גם בשלב הגידול */
   ngOnChanges(changes: SimpleChanges): void {
-    // האדמה תלויה רק במיקום, ולכן מציירים אותה רק כשהמיקום משתנה (בפועל: פעם אחת)
     if (changes['x'] || changes['y']) {
       this.soil = this.sanitizer.bypassSecurityTrustHtml(soilArt(this.x, this.y));
     }
-    // הצמחים מצוירים מחדש כששלב הגידול משתנה
     this.plants = this.sanitizer.bypassSecurityTrustHtml(cropArt(this.crop, this.stage, this.x, this.y));
   }
 }
