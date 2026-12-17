@@ -8,6 +8,7 @@ import { CropId } from '../../../core/models/crop.model';
 import { PlaceId, isPlaceId } from '../../../core/models/place.model';
 import { CameraService } from '../../../core/services/camera.service';
 import { getVillage } from '../map/art/world';
+import { FieldPanel } from '../panels/field-panel/field-panel';
 
 /**
  * הפאנל של מקום בכפר (/village/:place).
@@ -17,6 +18,7 @@ import { getVillage } from '../map/art/world';
  * (שדה, מבנה, הזמנות ומחסן) לפי סוג המקום.
  */
 @Component({
+  imports:[FieldPanel],
   selector: 'app-place-panel',
   templateUrl: './place-panel.html',
   styleUrl: './place-panel.scss',
@@ -75,4 +77,13 @@ export class PlacePanel {
     if (id === 'warehouse') return 'i-box';
     return BUILDINGS[id as BuildingId].icon;
   }
+
+  
+
+
+  /** אם המקום הוא שדה: איזה גידול (corn / wheat / peanut). אחרת null */
+protected readonly fieldCrop = computed(() => {
+  const id = this.place();
+  return id?.startsWith('field-') ? (id.slice(6) as CropId) : null;
+});
 }
