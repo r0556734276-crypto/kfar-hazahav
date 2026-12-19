@@ -1,5 +1,17 @@
 <p>{{ description() }}</p>
 
+<div class="sec-h">
+  <h3>בייצור עכשיו</h3>
+  @if (readyCount() > 0) {
+    <button type="button" class="btn" (click)="collect()">איסוף ({{ readyCount() }})</button>
+  }
+</div>
+<div class="slots">
+  @for (slot of slots(); track $index) {
+    <app-slot-job [job]="slot" [building]="buildingId" />
+  }
+</div>
+
 <h3>מה להכין?</h3>
 <div class="rcs">
   @for (recipe of recipes(); track $index) {

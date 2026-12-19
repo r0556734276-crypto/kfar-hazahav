@@ -5,8 +5,12 @@ import { ITEMS } from '../../../../core/data/game-config';
 import { ItemId } from '../../../../core/models/item.model';
 import { InventoryService } from '../../../../core/services/inventory.service';
 import { GameActionsService } from '../../../../core/services/game-actions';
+import { GAME_RULES } from '../../../../core/data/game-config';   // להוסיף לשורת ה-import הקיימת של game-config
+import { ProductionService } from '../../../../core/services/production.service';
+import { SlotJob } from '../slot-job/slot-job';
+
 @Component({
-  imports: [],
+  imports: [SlotJob],
   selector: 'app-building-panel',
   styleUrl: './building-panel.scss',
   templateUrl: './building-panel.html',
@@ -15,7 +19,7 @@ export class BuildingPanel {
 
   private readonly inventory = inject(InventoryService);
   private readonly actions = inject(GameActionsService);
-
+  private readonly production = inject(ProductionService);
   @Input({ required: true }) buildingId!: BuildingId;
 
   description(): string {
@@ -50,5 +54,19 @@ export class BuildingPanel {
 make(index: number): void {
   const result = this.actions.run({ type: 'make', building: this.buildingId, recipe: index });
   console.log('result:', result);
+}
+
+slots() {
+  const jobs = this.production.jobs()[this.buildingId];
+  return Array.from({ length: GAME_RULES.maxJobsPerBuilding }, (_, i) => jobs[i] ?? null);
+}
+
+/** כמה עבודות מוכנות לאיסוף */
+readyCount(): number {
+  return this.production.readyJobs()[this.buildingId];
+}
+
+collect(): void {
+  this.actions.run({ type: 'collect', building: this.buildingId });
 }
 }
