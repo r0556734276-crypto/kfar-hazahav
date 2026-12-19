@@ -24,7 +24,7 @@
     }
 
     <g [innerHTML]="objects"></g>
-    <g [innerHTML]="truck"></g>
+    <g #truckEl [innerHTML]="truck"></g>
     <g #clouds class="clouds" [style.opacity]="cloudOpacity() * .6"></g>
   </g>
 </svg>

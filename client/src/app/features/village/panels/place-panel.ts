@@ -10,7 +10,7 @@ import { CameraService } from '../../../core/services/camera.service';
 import { getVillage } from '../map/art/world';
 import { FieldPanel } from '../panels/field-panel/field-panel';
 import { BuildingPanel } from './building-panel/building-panel';
-
+import { OrdersPanel } from './orders-panel/orders-panel';
 /**
  * הפאנל של מקום בכפר (/village/:place).
  *
@@ -19,7 +19,7 @@ import { BuildingPanel } from './building-panel/building-panel';
  * (שדה, מבנה, הזמנות ומחסן) לפי סוג המקום.
  */
 @Component({
-  imports:[FieldPanel,BuildingPanel],
+  imports:[FieldPanel,BuildingPanel, OrdersPanel],
   selector: 'app-place-panel',
   templateUrl: './place-panel.html',
   styleUrl: './place-panel.scss',
@@ -33,7 +33,8 @@ export class PlacePanel {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly camera = inject(CameraService);
-
+  protected readonly isOrders = computed(() => this.place() === 'orders');
+  
   /** המקום מהכתובת. paramMap הוא Observable, ו-toSignal הופך אותו ל-Signal */
   protected readonly place = toSignal(
     this.route.paramMap.pipe(map(params => params.get('place'))),
