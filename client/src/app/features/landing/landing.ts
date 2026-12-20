@@ -31,7 +31,11 @@ export class Landing {
     { title: 'מוכרים', text: 'שולחים הזמנות במשאית, ומרוויחים' },
   ];
 
-  logOut(){
+  /** שם המשתמשת המחוברת, או טקסט ריק */
+  userName(): string {
+    return this.auth.user()?.name ?? '';
+  }
+  logOut() {
     this.auth.logout()
   }
 }
