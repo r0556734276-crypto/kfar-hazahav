@@ -15,5 +15,5 @@ export const routes: Routes = [
     { path: 'register', component: Register, canActivate: [guestGuard], canDeactivate: [unsavedChangesGuard] },
     { path: 'village',component: Village, canActivate: [authGuard], children: [ { path: ':place', component: PlacePanel }  ]},
     { path: 'stats', loadComponent: () => import('./features/stats/stats').then(m => m.Stats), canActivate: [authGuard] },
-    { path: '**', component: NotFound },
+    { path: '**', component: NotFound }
 ];

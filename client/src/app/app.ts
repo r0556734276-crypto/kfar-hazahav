@@ -5,7 +5,6 @@ import { ToastHost } from './shared/ui/toast-host/toast-host';
 @Component({
   imports: [RouterOutlet, ToastHost],
   selector: 'app-root',
-  styleUrl: './app.scss',
   templateUrl: './app.html',
 })
 export class App {

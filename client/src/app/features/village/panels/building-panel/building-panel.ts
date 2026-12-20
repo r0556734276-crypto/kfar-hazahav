@@ -8,9 +8,9 @@ import { GameActionsService } from '../../../../core/services/game-actions';
 import { GAME_RULES } from '../../../../core/data/game-config';   // להוסיף לשורת ה-import הקיימת של game-config
 import { ProductionService } from '../../../../core/services/production.service';
 import { SlotJob } from '../slot-job/slot-job';
-
+import { ReadyPulse } from '../../../../shared/directives/ready-pulse.directive';
 @Component({
-  imports: [SlotJob],
+  imports: [SlotJob,ReadyPulse],
   selector: 'app-building-panel',
   styleUrl: './building-panel.scss',
   templateUrl: './building-panel.html',
@@ -53,7 +53,6 @@ export class BuildingPanel {
 
 make(index: number): void {
   const result = this.actions.run({ type: 'make', building: this.buildingId, recipe: index });
-  console.log('result:', result);
 }
 
 slots() {
