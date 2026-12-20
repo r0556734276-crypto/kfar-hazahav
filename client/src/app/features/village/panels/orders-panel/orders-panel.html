@@ -1,3 +1,17 @@
+<div class="status">
+  @if (paused()) {
+    <span>קבלת ההזמנות מושהית · נשארו {{ timeLeft() | timeLeft }}</span>
+  } @else if (full()) {
+    <span>הלוח מלא. שלחו הזמנה כדי לקבל חדשה</span>
+  } @else if (timeLeft() !== null) {
+    <span>הזמנה הבאה בעוד {{ timeLeft() | timeLeft }}</span>
+  }
+  <button type="button" class="btn-ghost" (click)="togglePause()">
+    {{ paused() ? 'חידוש' : 'השהיה' }}
+  </button>
+</div>
+
+
 @for (order of list(); track order.id) {
   <app-order-card [order]="order" [ready]="isReady(order.id)" [open]="openId === order.id"
                   (ship)="ship($event)" (toggleTree)="toggle($event)" />
