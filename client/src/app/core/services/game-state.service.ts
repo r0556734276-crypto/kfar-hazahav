@@ -66,6 +66,7 @@ export class GameStateService {
 
     // רגע לפני סגירת הדף: שומרים מה שנשאר
     window.addEventListener('pagehide', () => this.saveOnClose());
+    this.orders.arrived.subscribe(() => this.save());
   }
 
   /* ---------- שמירה וטעינה ---------- */
@@ -106,6 +107,7 @@ export class GameStateService {
         this.loadedFor = this.auth.user()?.id ?? null;
         this.dirty = false;
         this._loaded.set(true);
+        this.save();
       },
       error: () => this.toast.show('לא הצלחנו לטעון את הכפר', 'error')
     });
