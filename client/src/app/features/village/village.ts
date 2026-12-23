@@ -9,11 +9,12 @@ import { IsoMap } from './map/iso-map/iso-map';
 import { MapMarkers } from './map/markers/markers';
 import { Hud } from './hud/hud';
 import { Dock } from './dock/dock';
+import { AgentChat } from './agent-chat/agent-chat';
 /**  רכיב האב שמחבר בין המפה, השלטים, כפתורי הזום והפאנל.*/
 
 @Component({
   selector: 'app-village',
-  imports: [IsoMap, MapMarkers, RouterOutlet, Hud, Dock],
+  imports: [IsoMap, MapMarkers, RouterOutlet, Hud, Dock, AgentChat],
   templateUrl: './village.html',
   styleUrl: './village.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

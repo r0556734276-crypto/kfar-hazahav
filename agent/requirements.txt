@@ -1,0 +1,8 @@
+openai
+python-dotenv
+truststore
+fastapi
+uvicorn
+httpx
+langgraph
+pydantic
