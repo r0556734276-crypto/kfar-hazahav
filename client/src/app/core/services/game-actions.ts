@@ -15,10 +15,7 @@ import { BUILDINGS, CROPS, GAME_RULES, ITEMS } from '../data/game-config';
 type HandlerResult = Omit<ActionResult, 'changes'>;
 
 /**
- * נקודת הכניסה האחת לכל הפעולות במשחק.
- * מקבל פקודה, מפעיל את ה-Service המתאים, ואחר כך:
- * ניסיון, סטטיסטיקה, הודעה ושמירה.
- * רכיבי המסך לא קוראים ל-Services של פעולות, רק ל-run.
+נקודת הכניסה המרכזית לכל פעולות המשחק
  */
 @Injectable({ providedIn: 'root' })
 export class GameActionsService {
@@ -30,14 +27,11 @@ export class GameActionsService {
     private readonly gameState = inject(GameStateService);
     private readonly toast = inject(ToastService);
 
-    /* ---------- מצב ---------- */
     /** הפקודה האחרונה ותוצאתה */
     private readonly _lastAction = signal<{ command: GameCommand; result: ActionResult } | null>(null);
     readonly lastAction = this._lastAction.asReadonly();
 
     /* ---------- הפונקציה הראשית ---------- */
-
-    /** נקודת הכניסה האחת. מקבלת פקודה, מפעילה את הפונקציה המתאימה לפי type, מחשבת מה השתנה במלאי, שומרת, מציגה הודעה, ומעדכנת את lastAction */
     run(command: GameCommand): ActionResult {
         const before = this.inventory.items();
         let handled: HandlerResult;
@@ -101,7 +95,6 @@ export class GameActionsService {
 
     /* ---------- פקודות: שדות ---------- */
 
-    /** קוצרת חלקה אחת. אם היא לא בשלה, מחזירה כישלון. אחרת, נותנת נקודת ניסיון ומעדכנת את מונה הקציר */
     private harvest(crop: CropId, index: number): HandlerResult {
         const count = this.field.harvest(crop, index);
         if (count === 0) {
@@ -112,7 +105,6 @@ export class GameActionsService {
         return { ok: true, message: `קצרת ${count} ${CROPS[crop].shortName}`, levelUp };
     }
 
-    /** זורעת בחלקה אחת. אם נכשלה, בודקת אם הסיבה היא שנגמרו הזרעים או שהחלקה תפוסה, ומחזירה את ההודעה המתאימה */
     private sow(crop: CropId, index: number): HandlerResult {
         if (!this.field.sow(crop, index)) {
             if (this.inventory.count(CROPS[crop].seed) === 0) {
@@ -125,7 +117,6 @@ export class GameActionsService {
         return { ok: true, message: `נזרע ${CROPS[crop].shortName}` };
     }
 
-    /** זורעת בכל החלקות הפנויות בשדה, ומחזירה בכמה חלקות זרעה. אם באף אחת, מסבירה למה */
     private sowAll(crop: CropId): HandlerResult {
         const count = this.field.sowAll(crop);
         if (count === 0) {
@@ -139,7 +130,6 @@ export class GameActionsService {
         return { ok: true, message: `נזרעו ${count} חלקות ${CROPS[crop].shortName}` };
     }
 
-    /** קוצרת את כל החלקות הבשלות בשדה, ונותנת נקודת ניסיון לכל חלקה שנקצרה */
     private harvestAll(crop: CropId): HandlerResult {
         const count = this.field.harvestAll(crop);
         if (count === 0) {
@@ -153,7 +143,7 @@ export class GameActionsService {
 
     /* ---------- פקודות: מבנים ---------- */
 
-    /** מוסיפה עבודה לתור של מבנה. אם נכשלה, בודקת אם התור מלא או שחסרים חומרים */
+    /**מוסיפה עבודה לתור במבנה */
     private make(building: BuildingId, recipe: number): HandlerResult {
         if (!this.production.make(building, recipe)) {
             if (this.production.jobs()[building].length >= GAME_RULES.maxJobsPerBuilding) {
@@ -166,7 +156,7 @@ export class GameActionsService {
         return { ok: true, message: `${BUILDINGS[building].name}: ${ITEMS[output].name} בהכנה` };
     }
 
-    /** אוספת את כל המוצרים המוכנים במבנה, ונותנת 3 נקודות ניסיון לכל עבודה */
+    /** איסוף*/
     private collect(building: BuildingId): HandlerResult {
         const count = this.production.collect(building);
         if (count === 0) {
@@ -179,7 +169,7 @@ export class GameActionsService {
 
     /* ---------- פקודות: מסחר ---------- */
 
-    /** קונה פריט, אם יש לו מחיר קנייה ויש מספיק מטבעות */
+    /** קנייה*/
     private buy(item: ItemId, qty: number): HandlerResult {
         const price = ITEMS[item].buy;
         if (price === undefined) {
@@ -193,7 +183,7 @@ export class GameActionsService {
         return { ok: true, message: `נקנו ${qty} ${ITEMS[item].name}` };
     }
 
-    /** מוכרת פריט, אם יש לו מחיר מכירה ויש מספיק במחסן, ורושמת את ההכנסה בסטטיסטיקה */
+    /** מכירה*/
     private sell(item: ItemId, qty: number): HandlerResult {
         const price = ITEMS[item].price;
         if (price === undefined) {
@@ -209,7 +199,7 @@ export class GameActionsService {
         return { ok: true, message: `נמכרו ${qty} ${ITEMS[item].name}. ${total}+ מטבעות` };
     }
 
-    /** שולחת הזמנה, אם יש את כל הפריטים. נותנת את הניסיון של ההזמנה, ורושמת משלוח והכנסה */
+    /** שליחה במשאית- ביצוע ההזמנה*/
     private ship(orderId: string): HandlerResult {
         const order = this.orders.ship(orderId);
         if (order === null) {
@@ -224,13 +214,13 @@ export class GameActionsService {
         return { ok: true, message: `המשאית יצאה אל ${order.customer}. ${order.coins}+ מטבעות`, levelUp };
     }
 
-    /** משהה את קבלת ההזמנות החדשות */
+    /** השהיית קבלת ההזמנות*/
     private pauseOrders(): HandlerResult {
         this.orders.pause();
         return { ok: true, message: 'קבלת ההזמנות הושהתה' };
     }
 
-    /** מחדש את קבלת ההזמנות */
+    /** חידוש קבלת ההזמנות */
     private resumeOrders(): HandlerResult {
         this.orders.resume();
         return { ok: true, message: 'קבלת ההזמנות חודשה' };
@@ -238,7 +228,7 @@ export class GameActionsService {
 
     /* ---------- עזר פנימי ---------- */
 
-    /** מוסיפה ניסיון, ומחזירה את הרמה החדשה אם עלו רמה, או undefined אם לא */
+    /**רמה חדשה במשחק*/
     private giveXp(amount: number): number | undefined {
         const levelsGained = this.inventory.addXp(amount);
         if (levelsGained > 0) {
@@ -247,7 +237,7 @@ export class GameActionsService {
         return undefined;
     }
 
-    /** משווה בין המלאי לפני הפעולה למלאי אחריה, ומחזירה רק את הפריטים שהכמות שלהם השתנתה, ובכמה */
+    /** השוואת המלאי לפני הפעולה ואחריה*/
     private diff(before: Inventory, after: Inventory): Inventory {
         const changes: Inventory = {};
         for (const [key, value] of Object.entries(after) as [ItemId, number][]) {

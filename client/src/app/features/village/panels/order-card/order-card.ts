@@ -26,6 +26,8 @@ export class OrderCard {
       have: this.inventory.count(item)
     }));
   }
+  
+  //לחיצה על שליחה משדר לאבא את מזהה ההזמנה
   @Output() ship = new EventEmitter<string>();
   onShip(): void {
     this.ship.emit(this.order.id);

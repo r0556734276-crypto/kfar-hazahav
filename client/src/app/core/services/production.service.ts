@@ -28,10 +28,6 @@ export class ProductionService {
   return result;
 });
 
-  /**
-   * TODO 2: מוסיף עבודה לתור של מבנה.
-   * מחזיר true אם הצליח, false אם התור מלא או שחסרים חומרי גלם.
-   */
   make(building: BuildingId, recipeIndex: number): boolean {
     const recipe = BUILDINGS[building].recipes[recipeIndex];
     const queue = this._jobs()[building];
@@ -46,11 +42,7 @@ export class ProductionService {
     return true;
   }
 
-  /**
-   * TODO 3: אוסף את כל העבודות המוכנות במבנה.
-   * מוסיף את המוצרים למחסן ומוציא את העבודות מהתור.
-   * מחזיר כמה עבודות נאספו (כל עבודה שווה 3 נקודות ניסיון).
-   */
+  
   /** אוסף את כל העבודות המוכנות: מוסיף את המוצרים למחסן ומוציא אותן מהתור */
 collect(building: BuildingId): number {
   const now = this.clock.now();

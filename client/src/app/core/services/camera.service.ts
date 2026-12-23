@@ -6,11 +6,11 @@ export interface CameraBox { x0: number; x1: number; y0: number; y1: number; }
 /** מקום שהמצלמה יודעת לטוס אליו: מלבן ותיקון זום */
 export interface CameraTarget { box: CameraBox; zoom: number; }
 
-/** תעופה שמתבצעת עכשיו: מתי התחילה, כמה זמן היא נמשכת, ומה לעשות בכל רגע שלה */
+/** תעופה שמתבצעת עכשיו */
 interface Flight {
-  startedAt: number;
-  duration: number;
-  apply: (progress: number) => void;
+  startedAt: number; //מתי התחילה
+  duration: number;  //כמה זמן היא נמשכת
+  apply: (progress: number) => void;  //מה לעשות בכל רגע שלה
 }
 
 /* ---------- מידות הממשק שמסביב למפה (בפיקסלים) ---------- */
@@ -24,12 +24,6 @@ const ease = (k: number) => (k < .5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3
 
 /**
  * המצלמה של המפה: איזה חלק מהכפר רואים ובאיזה זום.
- *
- * המצב הוא שלושה מספרים: scale (זום), ו-x, y (כמה הזזנו את המפה).
- * נקודה במפה (wx, wy) מופיעה על המסך במקום: x + wx × scale, y + wy × scale.
- *
- * המצב שמור ב-Signals, כך שכל מי שמציג משהו לפי המצלמה (המפה והשלטים)
- * מתעדכן לבד כשהמצלמה זזה, ורק אז.
  */
 @Injectable({ providedIn: 'root' })
 export class CameraService {

@@ -1,18 +1,11 @@
 import { CanDeactivateFn } from '@angular/router';
 
-/**
- * קומפוננטה שרוצה את השומר הזה צריכה לממש את הממשק:
- * פונקציה שאומרת אם יש בה פרטים שלא נשמרו.
- */
+//הממשק שצריך לממש עם הפונקציה שבודקת אם יש נתונים שלא נשמרו ולא ישמרו ביציאה
 export interface HasUnsavedChanges {
   hasUnsavedChanges(): boolean;
 }
 
-/**
- * שומר ביציאה ממסך (למשל מטופס ההרשמה).
- * אין שינויים: יוצאים.
- * יש שינויים: שואלים את המשתמשת אם לצאת בכל זאת.
- */
+//השומר ששומר ביציאה
 export const unsavedChangesGuard: CanDeactivateFn<HasUnsavedChanges> = (component) => {
   if (!component.hasUnsavedChanges()) {
     return true;

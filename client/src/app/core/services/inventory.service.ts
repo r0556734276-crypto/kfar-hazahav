@@ -3,12 +3,8 @@ import { Inventory, ItemId } from '../models/item.model';
 import { GameState } from '../models/game-state.model';
 import { GAME_RULES } from '../data/game-config';
 
-/**
- * מלאי, מטבעות, ניסיון ורמה.
- * מחזיק את הנתונים כ-signals, ומחשב מהם ערכים נגזרים עם computed.
- * רק GameActionsService קורא לפונקציות שמשנות מצב (add, remove, addXp...).
- * רכיבי המסך רק קוראים את ה-signals.
- */
+/** מלאי, מטבעות, ניסיון ורמה.*/
+
 @Injectable({ providedIn: 'root' })
 export class InventoryService {
   /* ---------- מצב פנימי: רק ה-Service משנה ---------- */
@@ -76,7 +72,7 @@ export class InventoryService {
     this._coins.update(c => c + amount);
   }
 
-  /** מוריד מטבעות. אם אין מספיק, לא מוריד ומחזיר false */
+  /** מוריד מטבעות */
   spendCoins(amount: number): boolean {
     if (this._coins() < amount) return false;
     this._coins.update(c => c - amount);
@@ -87,7 +83,6 @@ export class InventoryService {
 
   /**
    * מוסיף נקודות ניסיון, ומעלה רמה כשצוברים מספיק.
-   * מחזיר כמה רמות עלו (בדרך כלל 0 או 1), כדי שאפשר יהיה להציג חלון עליית רמה.
    */
   addXp(amount: number): number {
     let xp = this._xp() + amount;

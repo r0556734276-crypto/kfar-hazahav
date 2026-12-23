@@ -8,21 +8,14 @@ import { InventoryService } from './inventory.service';
 /** כל החלקות של כל השדות: לכל שדה, רשימה של חלקות */
 type Plots = Record<CropId, Plot[]>;
 
-/** רשימת מזהי השדות: ['corn', 'wheat', 'peanut'] */
 const CROP_IDS = Object.keys(CROPS) as CropId[];
 
-/**
- * שדות: זריעה, קציר ושלב הגידול של כל חלקה.
- * לכל חלקה נשמרת רק שעת הזריעה (או null כשהיא פנויה).
- * שלב הגידול לא נשמר, אלא מחושב בכל רגע מהשעון ומשעת הזריעה.
- */
+/**פעולות על השדות */
 @Injectable({ providedIn: 'root' })
 export class FieldService {
-  /* ---------- Services שה-Service הזה צריך ---------- */
+
   private readonly clock = inject(GameClockService);
   private readonly inventory = inject(InventoryService);
-
-  /* ---------- מצב ---------- */
   private readonly _plots = signal<Plots>({ corn: [], wheat: [], peanut: [] });
   readonly plots = this._plots.asReadonly();
 
@@ -52,7 +45,7 @@ export class FieldService {
 
   /* ---------- קריאה ---------- */
 
-  /** כמה מילישניות נשארו עד שהחלקה תבשיל (0 אם היא פנויה או בשלה) */
+  /** כמה מילישניות נשארו עד שהחלקה תבשיל  */
   msLeft(crop: CropId, index: number): number {
     const sownAt = this._plots()[crop][index];
     if (sownAt === null) return 0;
@@ -62,7 +55,7 @@ export class FieldService {
 
   /* ---------- פעולות ---------- */
 
-  /** זריעה בחלקה אחת. מצליחה רק בחלקה פנויה, ורק כשיש זרע במחסן */
+  /** זריעה בחלקה אחת */
   sow(crop: CropId, index: number): boolean {
     if (this._plots()[crop][index] !== null) return false;
     if (!this.inventory.remove({ [CROPS[crop].seed]: 1 })) return false;
@@ -70,7 +63,7 @@ export class FieldService {
     return true;
   }
 
-  /** קציר בחלקה אחת. מצליח רק בחלקה בשלה. מחזיר כמה יחידות נקצרו (0 אם לא הצליח) */
+  /** קציר בחלקה אחת) */
   harvest(crop: CropId, index: number): number {
     if (this.stages()[crop][index] !== 'ripe') return 0;
     const amount = CROPS[crop].yieldPerPlot;
@@ -111,13 +104,13 @@ export class FieldService {
   }
 
   //אפשרות של זריעה בכל החלקות הריקות במידה ויש זרעים.
-sowAll(crop: CropId): number {
-  let count = 0;
-  for (let i = 0; i < this._plots()[crop].length && this.inventory.count(CROPS[crop].seed) > 0; i++) {
-    if (this.sow(crop, i)) count++;
+  sowAll(crop: CropId): number {
+    let count = 0;
+    for (let i = 0; i < this._plots()[crop].length && this.inventory.count(CROPS[crop].seed) > 0; i++) {
+      if (this.sow(crop, i)) count++;
+    }
+    return count;
   }
-  return count;
-}
 
   //אפשרות של קציר בכל החלקות הבשלות.
   harvestAll(crop: CropId): number {
@@ -127,9 +120,6 @@ sowAll(crop: CropId): number {
     }
     return totalHarvested;
   }
-
-
-
 }
 
 

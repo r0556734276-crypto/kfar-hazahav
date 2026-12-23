@@ -9,10 +9,8 @@ import { GameClockService } from './game-clock.service';
 import { ToastService } from './toast.service';
 import { GameState } from '../models/game-state.model';
 import { Subject } from 'rxjs';
-/**
- * לוח ההזמנות: אילו הזמנות פתוחות, אילו אפשר לשלוח, משלוח, ועץ הדרישות.
- * את הניסיון על משלוח נותן GameActionsService, לא כאן.
- */
+/** לוח ההזמנות: אילו הזמנות פתוחות, אילו אפשר לשלוח, משלוח, ועץ הדרישות.*/
+
 @Injectable({ providedIn: 'root' })
 export class OrdersService {
     /* ---------- קבועים ---------- */
@@ -21,9 +19,7 @@ export class OrdersService {
     /* ---------- תלויות ---------- */
     private readonly inventory = inject(InventoryService);
 
-    /* ---------- חלק 1: מצב ---------- */
-    // Signal פרטי עם רשימת ההזמנות (מתחיל ריק)
-    // גרסה ציבורית לקריאה בלבד
+    /* ----------  מצב ---------- */
     private readonly _orders = signal<Order[]>([]);
     readonly orders = this._orders.asReadonly();
 
@@ -36,7 +32,7 @@ export class OrdersService {
     private readonly _arrived = new Subject<void>();
     readonly arrived = this._arrived.asObservable();
 
-    /** השעה שבה תגיע ההזמנה הבאה (null = אין טיימר רץ) */
+    /** השעה שבה תגיע ההזמנה הבאה */
     private readonly _nextOrderAt = signal<number | null>(null);
     readonly nextOrderAt = this._nextOrderAt.asReadonly();
 
@@ -48,7 +44,6 @@ export class OrdersService {
     private readonly _pausedLeftMs = signal(0);
     readonly pausedLeftMs = this._pausedLeftMs.asReadonly();
 
-    /** טוען הזמנות מהמצב השמור. שם עותק של הרשימה */
     /** טוען הזמנות וטיימר מהמצב השמור */
     load(state: Pick<GameState, 'orders' | 'nextOrderAt' | 'ordersPaused' | 'pausedLeftMs'>): void {
         this._orders.set([...state.orders]);
@@ -58,17 +53,13 @@ export class OrdersService {
         this.catchUp();
     }
 
-    /* ---------- חלק 2: מה אפשר לשלוח ---------- */
-    /** מזהי ההזמנות שיש במחסן את כל הפריטים שלהן. filter ואחריו map */
+    /* ---------- מה אפשר לשלוח ---------- */
+
     readonly shippable = computed<string[]>(() => {
         return this._orders().filter(order => this.inventory.has(order.items)).map(order => order.id)
     })
 
-    /* ---------- חלק 3: משלוח ---------- */
-    /**
-     * שולח הזמנה: מוריד פריטים, מוסיף מטבעות ומוציא מהלוח.
-     * מחזיר את ההזמנה שנשלחה, או null אם לא נמצאה או שחסרים פריטים.
-     */
+    /* ----------  משלוח ---------- */
     ship(orderId: string): Order | null {
         const order = this._orders().find(o => o.id === orderId);
         if (!order)
@@ -80,9 +71,9 @@ export class OrdersService {
         return order;
     }
 
-    /* ---------- חלק 4: עץ הדרישות ---------- */
+    /* ---------- עץ הדרישות ---------- */
 
-    /** עץ לכל פריט בהזמנה. משמש את הכפתור "מה צריך?" */
+    /** משמש את הכפתור "מה צריך?" */
     needsForOrder(order: Order): NeedNode[] {
         return this.entries(order.items).map(([item, qty]) => this.needs(item, qty));
     }
@@ -115,22 +106,20 @@ export class OrdersService {
         return null;
     }
 
-    /* ---------- חלק 5: יצירת הזמנה חדשה ---------- */
+    /* ---------- יצירת הזמנה חדשה ---------- */
 
-    /** מספר שלם אקראי מ-min עד max, כולל הקצוות */
     private randomInt(min: number, max: number): number {
         return min + Math.floor(Math.random() * (max - min + 1));
     }
 
-    /** כמה יחידות להזמין מפריט: יקר 1 עד 2, רגיל 1 עד 3 (לפי חוקי המשחק) */
+    /** כמה יחידות להזמין מפריט */
     private quantityFor(item: ItemId): number {
         const expensive = (ITEMS[item].price ?? 0) >= GAME_RULES.expensiveItemPrice;
         return this.randomInt(1, expensive ? GAME_RULES.expensiveMaxQty : GAME_RULES.regularMaxQty);
     }
 
-    /** בונה הזמנה אקראית: הרכב מוצרים, כמויות, שכר וניסיון */
+    /** בונה הזמנה אקראית */
     private makeOrder(): Order {
-        // הרכב אקראי מתוך הרשימה (1 או 2 סוגי מוצרים)
         const combo = ORDER_POOL[this.randomInt(0, ORDER_POOL.length - 1)];
 
         // כמות לכל מוצר, ושווי כולל
@@ -142,11 +131,11 @@ export class OrdersService {
             value += (ITEMS[item].price ?? 0) * qty;
         }
 
-        // שכר: שווי × 1.35, מעוגל לכפולה של 5
+        // שכר
         const step = GAME_RULES.orderCoinsRoundTo;
         const coins = Math.round(value * GAME_RULES.orderCoinsMultiplier / step) * step;
 
-        // ניסיון: שליש מהשכר, ולפחות 5
+        // ניסיון
         const xp = Math.max(GAME_RULES.orderMinXp, Math.round(coins * GAME_RULES.orderXpShare));
 
         return {
@@ -167,7 +156,7 @@ export class OrdersService {
         this._arrived.next();
     }
 
-    /* ---------- חלק 6: הטיימר ---------- */
+    /* ----------  הטיימר ---------- */
 
     /** קובעת את שעת ההזמנה הבאה: דקה אם הלוח ריק, אחרת 3, 5 או 7 דקות באקראי */
     private scheduleNext(now: number): void {
@@ -180,30 +169,30 @@ export class OrdersService {
 
     /** רצה בכל תקתוק של השעון ומחליטה מה לעשות */
     private checkTimer(now: number): void {
-        // 1. מושהה: לא עושים כלום
+        // מושהה: לא עושים כלום
         if (this._paused()) return;
 
-        // 2. הלוח מלא: אין טיימר
+        // הלוח מלא: אין טיימר
         if (this._orders().length >= GAME_RULES.maxOrders) {
             this._nextOrderAt.set(null);
             return;
         }
 
-        // 3. יש מקום ואין טיימר: מפעילים
+        // יש מקום ואין טיימר: מפעילים
         const at = this._nextOrderAt();
         if (at === null) {
             this.scheduleNext(now);
             return;
         }
 
-        // 4. הלוח ריק: לא מחכים יותר מדקה
+        //  הלוח ריק: לא מחכים יותר מדקה
         const emptyLimit = now + GAME_RULES.emptyBoardDelayMinutes * 60 * 1000;
         if (this._orders().length === 0 && at > emptyLimit) {
             this._nextOrderAt.set(emptyLimit);
             return;
         }
 
-        // 5. הגיע הזמן: הזמנה חדשה, ואז קובעים את הבאה
+        //  הגיע הזמן: הזמנה חדשה, ואז קובעים את הבאה
         if (now >= at) {
             this.addOrder();
             this.scheduleNext(now);
@@ -238,7 +227,7 @@ export class OrdersService {
         });
     }
 
-    /** כמה זמן נשאר עד ההזמנה הבאה (null אם אין טיימר רץ) */
+    /** כמה זמן נשאר עד ההזמנה הבאה  */
     readonly timeLeftMs = computed<number | null>(() => {
         if (this._paused()) return this._pausedLeftMs();
         const at = this._nextOrderAt();
@@ -264,8 +253,6 @@ export class OrdersService {
     }
 
     /* ---------- עזר פנימי ---------- */
-    // בכל אחת: Object.entries עם as, כמו entries ב-InventoryService
-
     /** רשימה של [פריט, כמות] */
     private entries(inv: Inventory): [ItemId, number][] {
         return Object.entries(inv) as [ItemId, number][];

@@ -10,15 +10,11 @@ import { ApiService } from './api.service';
 import { AuthService } from './auth.service';
 import { GameState, Stats } from '../models/game-state.model';
 
-/** שמות המונים בסטטיסטיקה: כל השדות של Stats חוץ מ-revenueByDay */
+/** שמות המונים בסטטיסטיקה למעט REVENUEBYDAY */
 type StatCounter = Exclude<keyof Stats, 'revenueByDay'>;
 
-/**
- * מאחד את המצב של כל ה-Services ל-GameState אחד (snapshot),
- * ומחלק GameState בחזרה לכל ה-Services (load).
- * טוען את הכפר מהשרת (start) ושומר אליו (save).
- * מחזיק גם את הסטטיסטיקה, ואת שדות הטיימר של ההזמנות עד שלב 8.
- */
+//טעינת הכפר מהשרת, חלוקת אחריות לסרויסים השונים
+
 @Injectable({ providedIn: 'root' })
 export class GameStateService {
   /* ---------- תלויות ---------- */
@@ -30,7 +26,6 @@ export class GameStateService {
   private readonly api = inject(ApiService);
   private readonly auth = inject(AuthService);
 
-  /** כמה זמן לחכות אחרי הפעולה האחרונה לפני שמירה */
   private readonly SAVE_DELAY_MS = 2000;
 
   /* ---------- סטטיסטיקה ---------- */
@@ -70,7 +65,6 @@ export class GameStateService {
   }
 
   /* ---------- שמירה וטעינה ---------- */
-
   /** בונה אובייקט GameState לפי המודל. כל שדה מגיע מה-Service שלו */
   snapshot(): GameState {
     return {
@@ -129,12 +123,12 @@ export class GameStateService {
 
   /* ---------- סטטיסטיקה ---------- */
 
-  /** מוסיף למונה לפי שם. למשל recordStat('harvested', 2) */
+  /** מוסיף למונה לפי שם.  */
   recordStat(key: StatCounter, amount = 1): void {
     this._stats.update(stats => ({ ...stats, [key]: stats[key] + amount }));
   }
 
-  /** מוסיף הכנסה ליום הנוכחי (מפתח בפורמט YYYY-MM-DD, לפי השעון המקומי) */
+  /** מוסיף הכנסה ליום הנוכחי */
   addRevenue(coins: number): void {
     const day = new Date().toLocaleDateString('en-CA');
     this._stats.update(stats => ({
@@ -144,7 +138,6 @@ export class GameStateService {
   }
 
   /* ---------- עזר פנימי ---------- */
-
   /** שולחת את הכפר לשרת. 409 (גרסה ישנה): טוענת מחדש את המצב העדכני */
   private sendSave() {
     // לא שומרים אם הכפר לא נטען, או אם בינתיים התחברה משתמשת אחרת

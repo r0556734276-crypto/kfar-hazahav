@@ -9,13 +9,8 @@ import { IsoMap } from './map/iso-map/iso-map';
 import { MapMarkers } from './map/markers/markers';
 import { Hud } from './hud/hud';
 import { Dock } from './dock/dock';
-/**
- * מסך הכפר (/village): רכיב האב שמחבר בין המפה, השלטים, כפתורי הזום והפאנל.
- *
- * הפאנל של מקום (/village/mill) הוא נתיב-בן, ומוצג ב-<router-outlet>.
- * כך המפה עצמה לא נבנית מחדש כשעוברים בין מקומות: רק הפאנל מתחלף,
- * והמצלמה טסה מהמקום הקודם לחדש.
- */
+/**  רכיב האב שמחבר בין המפה, השלטים, כפתורי הזום והפאנל.*/
+
 @Component({
   selector: 'app-village',
   imports: [IsoMap, MapMarkers, RouterOutlet, Hud, Dock],

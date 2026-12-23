@@ -1,16 +1,9 @@
-/*
- * game-config.ts
- * נתוני המשחק הקבועים: פריטים, שדות, מבנים, מתכונים, לקוחות והזמנות אפשריות.
- * הקובץ מכיל נתונים בלבד. הלוגיקה (למשל "מי מייצר פריט") יושבת ב-Services.
- * מיקום: client/src/app/core/data/game-config.ts
- */
-
+//נתוני המשחק הקבועים
 import { Item, ItemId } from '../models/item.model';
 import { Crop, CropId } from '../models/crop.model';
 import { Building, BuildingId } from '../models/building.model';
 
 /* ---------- פריטים ---------- */
-/* price = מחיר מכירה, buy = מחיר קנייה (רק לפריטים שאפשר לקנות) */
 export const ITEMS: Record<ItemId, Item> = {
   corn:        { name: 'תירס',        icon: 'i-corn',        price: 4 },
   wheat:       { name: 'חיטה',        icon: 'i-wheat',       price: 3 },
@@ -35,7 +28,6 @@ export const ITEMS: Record<ItemId, Item> = {
 };
 
 /* ---------- שדות ---------- */
-/* growSeconds = זמן גידול, yieldPerPlot = יבול לחלקה, x/y = מיקום על המפה, width/depth = רוחב ועומק בחלקות */
 export const CROPS: Record<CropId, Crop> = {
   corn: {
     name: 'שדה התירס', shortName: 'תירס', item: 'corn', seed: 'seed_corn',
@@ -55,7 +47,6 @@ export const CROPS: Record<CropId, Crop> = {
 };
 
 /* ---------- מבנים ומתכונים ---------- */
-/* במתכון: output = מוצר, amount = כמות, inputs = חומרי גלם וכמויות, seconds = זמן ייצור */
 export const BUILDINGS: Record<BuildingId, Building> = {
   mill: {
     name: 'הטחנה', icon: 'i-flour',
@@ -122,7 +113,6 @@ export const CUSTOMERS: readonly string[] = [
 ];
 
 /* ---------- הרכבי הזמנות אפשריים ---------- */
-/* כל שורה היא הזמנה אפשרית: 1 או 2 סוגי מוצרים. הכמויות נקבעות ב-OrdersService */
 export const ORDER_POOL: readonly ItemId[][] = [
   ['snack'], ['popcorn'], ['yogurt'], ['bread'], ['cheese'], ['cake'], ['cornbread'], ['goatcheese'],
   ['eggs', 'milk'], ['yogurt', 'bread'], ['popcorn', 'snack'], ['cheese', 'bread'],
@@ -130,14 +120,13 @@ export const ORDER_POOL: readonly ItemId[][] = [
 ];
 
 /* ---------- חוקי המשחק ---------- */
-/* כל המספרים של חוקי המשחק במקום אחד. משנים כאן, בלי לגעת בקוד */
 export const GAME_RULES = {
   /* שדות */
-  sproutUntil: 0.35,            // עד 35% מזמן הגידול החלקה מוצגת כנבט
-  seedPacks: [5, 10],           // כפתורי קניית זרעים: 5+ ו-10+
+  sproutUntil: 0.35,         
+  seedPacks: [5, 10],      //כפתורי קניית זרעים
 
   /* ייצור */
-  maxJobsPerBuilding: 3,        // עד 3 עבודות בתור בכל מבנה
+  maxJobsPerBuilding: 3,      
 
   /* ניסיון ורמות */
   xpPerHarvest: 1,              // נקודות ניסיון לקציר חלקה

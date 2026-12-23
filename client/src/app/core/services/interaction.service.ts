@@ -8,7 +8,6 @@ import { ToastService } from './toast.service';
 
 /**
  * מה העכבר עושה עכשיו על המפה, ואיזה שדה פתוח.
- * המפה והפאנל לא מכירים זה את זה, ולכן משתפים מידע דרך ה-Service הזה.
  */
 @Injectable({ providedIn: 'root' })
 export class InteractionService {

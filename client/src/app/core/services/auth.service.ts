@@ -9,11 +9,7 @@ interface Session {
   user: User;
 }
 
-/**
- * המשתמשת המחוברת וההתחברות לשרת.
- * "זכור אותי" מסומן: החיבור נשמר ב-localStorage (נשאר גם אחרי סגירת הדפדפן).
- * לא מסומן: ב-sessionStorage (נמחק כשסוגרים את הלשונית).
- */
+//התחברות לשרת, במידה ועושים זכןר אותי- נשמר בלוקל סטורייג'
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly api = inject(ApiService);
@@ -35,7 +31,7 @@ export class AuthService {
 
   /* ---------- פעולות ---------- */
 
-  /** הרשמה. בהצלחה מחברת מיד (עם "זכור אותי") ומחזירה את המשתמשת */
+ /**הרשמה */
   register(name: string, email: string, password: string): Observable<User> {
     return this.api.register({ name, email, password }).pipe(
       tap(res => this.saveSession(res, true)),
@@ -43,7 +39,7 @@ export class AuthService {
     );
   }
 
-  /** כניסה. בהצלחה שומרת את החיבור ומחזירה את המשתמשת */
+  /** כניסה */
   login(email: string, password: string, remember: boolean): Observable<User> {
     return this.api.login({ email, password }).pipe(
       tap(res => this.saveSession(res, remember)),
@@ -51,7 +47,7 @@ export class AuthService {
     );
   }
 
-  /** יציאה: מוחקת את החיבור מהדפדפן */
+  /** יציאה */
   logout(): void {
     localStorage.removeItem(this.STORAGE_KEY);
     sessionStorage.removeItem(this.STORAGE_KEY);
@@ -59,7 +55,6 @@ export class AuthService {
   }
 
   /* ---------- עזר פנימי ---------- */
-
   private saveSession(res: AuthResponse, remember: boolean): void {
     const session: Session = { token: res.token, user: res.user };
     const storage = remember ? localStorage : sessionStorage;

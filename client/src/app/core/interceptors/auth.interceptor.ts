@@ -4,12 +4,7 @@ import { Router } from '@angular/router';
 import { catchError, throwError } from 'rxjs';
 import { AuthService } from '../services/auth.service';
 
-/**
- * עובר על כל בקשת HTTP לפני שהיא יוצאת:
- * 1. אם יש טוקן, מצרף אותו בכותרת Authorization.
- * 2. אם השרת מחזיר 401 (טוקן חסר או פג תוקף), מנתק ומעביר לדף הכניסה.
- *    חוץ מבקשות הכניסה וההרשמה עצמן, שם 401 פירושו "סיסמה שגויה".
- */
+//כל בקשת HTTP אם יש לה טוקן הוא מצטרף לבקשה, ואם הוא פג תוקף- היא יוצאת וצריכה להיכנס מחדש.
 export const authInterceptor: HttpInterceptorFn = (req, next) => {
   const auth = inject(AuthService);
   const router = inject(Router);

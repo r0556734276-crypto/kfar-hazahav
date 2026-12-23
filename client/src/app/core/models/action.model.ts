@@ -2,11 +2,7 @@ import { Inventory, ItemId } from './item.model';
 import { CropId } from './crop.model';
 import { BuildingId } from './building.model';
 
-/**
- * פקודה: בקשה לבצע פעולה במשחק.
- * כל פקודה היא אובייקט עם type, ועוד השדות שהפעולה צריכה.
- * כל הפקודות עוברות דרך GameActionsService.run()
- */
+//פקודה - לבצע פעולה במשחק
 export type GameCommand =
   | { type: 'sow'; crop: CropId; index: number }         // זריעה בחלקה אחת
   | { type: 'harvest'; crop: CropId; index: number }     // קציר בחלקה אחת

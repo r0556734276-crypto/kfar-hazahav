@@ -2,11 +2,7 @@ import { inject } from '@angular/core';
 import { CanActivateFn, Router } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 
-/**
- * שומר על מסכי הכניסה וההרשמה.
- * משתמשת מחוברת: מועברת לכפר (אין סיבה שתתחבר שוב).
- * לא מחוברת: נכנסת.
- */
+//שומר על הכניסה וההרשמה
 export const guestGuard: CanActivateFn = () => {
   const auth = inject(AuthService);
   const router = inject(Router);
