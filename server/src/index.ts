@@ -4,6 +4,7 @@ import { connectDb } from './db';
 import { sendError } from './errors';
 import { authRoutes } from './routes/auth.routes';
 import { villageRoutes } from './routes/village.routes';
+import { agentRoutes } from './routes/agent.routes';
 
 const app = express();
 
@@ -13,6 +14,7 @@ app.use(express.json({ limit: '1mb' }));
 // נקודות הקצה
 app.use('/api/auth', authRoutes);
 app.use('/api/village', villageRoutes);
+app.use('/api/agent',agentRoutes)
 
 // נתיב שלא קיים
 app.use('/api', (_req, res) => sendError(res, 404, 'NOT_FOUND', 'נקודת קצה לא קיימת'));

@@ -7,6 +7,9 @@ export const config = {
   /** הפורט שהשרת מאזין לו */
   port: Number(process.env.PORT ?? 3000),
 
+  /** הכתובת של שרת הסוכן ב-Python */
+  agentUrl: process.env.AGENT_URL ?? 'http://127.0.0.1:8000',
+
   /** כתובת החיבור ל-MongoDB. 127.0.0.1 ולא localhost, כי במחשבים מסוימים localhost לא מזוהה */
   mongoUri: process.env.MONGO_URI ?? 'mongodb://127.0.0.1:27017/kfar-hazahav',
 
@@ -15,4 +18,9 @@ export const config = {
 
   /** כמה זמן טוקן תקף (לפי האפיון: 7 ימים) */
   jwtExpiresIn: '7d'
+
+
 } as const;
+
+
+
